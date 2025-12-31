@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlashFeast — Home</title>
+
+<style>
+:root{
+  --accent:#FF6A00;
+  --accent2:#FF9F45;
+  --bg-dark:#0f0f0f;
+  --card:#1b1b1b;
+  --text:#ffffff;
+  --muted:#bdbdbd;
+  --radius:18px;
+  --shadow:0 12px 30px rgba(0,0,0,.5);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Inter,system-ui,sans-serif;
+  background:
+    linear-gradient(rgba(0,0,0,.7),rgba(0,0,0,.7)),
+    url("https://images.unsplash.com/photo-1504674900247-0877df9cc836");
+  background-size:cover;
+  color:var(--text);
+}
+
+.app{max-width:1200px;margin:auto;padding:20px;display:flex;flex-direction:column;gap:28px}
+
+/* Header */
+.header{display:flex;align-items:center;gap:16px}
+.logo img{height:42px}
+.location{cursor:pointer;color:var(--accent2);font-weight:600}
+.header-actions{margin-left:auto;display:flex;gap:14px}
+.icon{background:var(--card);border:none;color:#fff;
+  width:42px;height:42px;border-radius:12px;cursor:pointer}
+
+/* Search */
+.search input{
+  width:100%;padding:14px;border:none;border-radius:var(--radius);
+  background:var(--card);color:#fff;font-size:15px
+}
+
+/* Promo */
+.promo{overflow:hidden}
+.promo-track{
+  display:flex;gap:20px;
+  animation:scroll 25s linear infinite
+}
+@keyframes scroll{
+  from{transform:translateX(0)}
+  to{transform:translateX(-50%)}
+}
+.promo-card{
+  min-width:320px;
+  background:linear-gradient(135deg,#ff7a18,#ffb347);
+  border-radius:var(--radius);
+  padding:18px;
+  display:flex;
+  gap:16px;
+  align-items:center;
+  color:#000;
+  cursor:pointer
+}
+.promo-card img{
+  width:90px;height:90px;border-radius:14px;object-fit:cover
+}
+
+/* Categories */
+.categories{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:16px}
+.category{
+  background:var(--card);
+  border-radius:16px;
+  padding:14px;
+  text-align:center;
+  cursor:pointer;
+  box-shadow:var(--shadow)
+}
+.category img{width:70px;height:70px;border-radius:50%;object-fit:cover}
+
+/* Restaurants */
+.section-title{font-size:18px;font-weight:700}
+.restaurants{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.restaurant{
+  background:var(--card);
+  border-radius:var(--radius);
+  padding:16px;
+  box-shadow:var(--shadow)
+}
+.restaurant img{width:100%;height:140px;border-radius:14px;object-fit:cover}
+.add-btn{
+  background:var(--accent);
+  border:none;
+  padding:10px;
+  border-radius:12px;
+  color:#fff;
+  cursor:pointer;
+  width:100%;
+  margin-top:10px
+}
+
+/* Bottom nav */
+.bottom-nav{
+  position:fixed;bottom:18px;left:50%;
+  transform:translateX(-50%);
+  display:flex;gap:24px
+}
+.bottom-nav button{background:none;border:none;color:#fff;font-size:18px}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header class="header">
+  <div class="logo">
+    <img src="images/logo.png" alt="FlashFeast">
+  </div>
+  <div class="location" id="locationBtn">Delivering to • Kampala</div>
+  <div class="header-actions">
+    <button class="icon" id="notifyBtn">🔔</button>
+    <button class="icon">🛒 <span id="cartCount">0</span></button>
+  </div>
+</header>
+
+<div class="search">
+  <input id="searchInput" placeholder="Search meals or restaurants">
+</div>
+
+<section class="promo">
+  <div class="promo-track" id="promoTrack"></div>
+</section>
+
+<section>
+  <div class="section-title">Categories</div>
+  <div class="categories" id="categoryList"></div>
+</section>
+
+<section>
+  <div class="section-title">Restaurants</div>
+  <div class="restaurants" id="restaurantList"></div>
+</section>
+
+</div>
+
+
+
+<script>
+const PROMOS=[
+ {title:"30% OFF First FlashFeast Order",img:"images/fof.jpeg" },
+ {title:"50% Burger Deal",img:"images/bud.jpeg"},
+ {title:"Free Pizza Delivery",img:"images/pid.jpeg"},
+ {title:"Healthy Bowls All Day",img:"images/hb.jpeg"}
+];
+
+const CATEGORIES=[
+ {name:"Burgers",img:"images/bu.jpeg"},
+ {name:"Pizza",img:"images/piz.jpeg"},
+ {name:"Chicken",img:"images/ch.jpeg"},
+ {name:"Healthy",img:"images/heb.jpeg"},
+ {name:"Snacks",img:"images/snk.jpeg"},
+ {name:"Drinks",img:"images/drk.jpeg"},
+ {name:"Desserts",img:"images/des.jpeg"}
+];
+
+const RESTAURANTS=[
+ {name:"Bun&Blaze House",cat:"Burgers",img:"images/buh.jpeg"},
+ {name:"Pizza Corner",cat:"Pizza",img:"images/pic.jpeg"},
+ {name:"Rooted Kitchen",cat:"Healthy",img:"images/gbo.jpeg"}
+];
+
+let cart=Number(localStorage.getItem("cart")||0);
+document.getElementById("cartCount").textContent=cart;
+
+function addToCart(){
+ cart++;
+ localStorage.setItem("cart",cart);
+ document.getElementById("cartCount").textContent=cart;
+ alert("Added to cart");
+}
+
+const promoTrack=document.getElementById("promoTrack");
+[...PROMOS,...PROMOS].forEach(p=>{
+ const d=document.createElement("div");
+ d.className="promo-card";
+ d.innerHTML=`<img src="${p.img}"><div><b>${p.title}</b></div>`;
+ d.onclick=addToCart;
+ promoTrack.appendChild(d);
+});
+
+const catList=document.getElementById("categoryList");
+CATEGORIES.forEach(c=>{
+ const d=document.createElement("div");
+ d.className="category";
+ d.innerHTML=`<img src="${c.img}"><div>${c.name}</div>`;
+ d.onclick=()=>filter(c.name);
+ catList.appendChild(d);
+});
+
+const restList=document.getElementById("restaurantList");
+function render(list){
+ restList.innerHTML="";
+ list.forEach(r=>{
+  const d=document.createElement("div");
+  d.className="restaurant";
+  d.innerHTML=`<img src="${r.img}"><h4>${r.name}</h4>
+  <button class="add-btn">Add to cart</button>`;
+  d.querySelector("button").onclick=addToCart;
+  restList.appendChild(d);
+ });
+}
+render(RESTAURANTS);
+
+function filter(cat){
+ document.getElementById("searchInput").value=cat;
+ render(RESTAURANTS.filter(r=>r.cat===cat));
+}
+
+document.getElementById("searchInput").oninput=e=>{
+ const q=e.target.value.toLowerCase();
+ render(RESTAURANTS.filter(r=>r.name.toLowerCase().includes(q)||r.cat.toLowerCase().includes(q)));
+};
+
+document.getElementById("locationBtn").onclick=()=>{
+ const loc=prompt("Enter your location",localStorage.getItem("loc")||"");
+ if(loc){localStorage.setItem("loc",loc);locationBtn.textContent="Delivering to • "+loc}
+};
+
+document.getElementById("notifyBtn").onclick=()=>alert("No new notifications");
+</script>
+</body>
+</html>
